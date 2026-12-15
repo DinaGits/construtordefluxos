@@ -2,12 +2,8 @@
 /*
  * API do Construtor de fluxos.
  * Guarda cada fluxo num arquivo JSON em ../data/flows. Não precisa de banco de dados.
+ * Acesso aberto: não há senha. Quem tem o endereço pode ver e editar os fluxos.
  * Rotas (parâmetro r):
- *   GET  session            estado do login
- *   POST setup   {password} cria a senha de acesso (só na primeira vez)
- *   POST login   {password}
- *   POST logout
- *   POST password {current,password}
  *   GET  flows              lista os fluxos
  *   POST flows   {name}     cria um fluxo vazio
  *   GET  flow&id=           abre um fluxo
@@ -29,45 +25,7 @@ if ($m !== 'GET' && ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'fetch') {
     fail(403, 'Requisição recusada.');
 }
 
-start_session();
-
 switch ("$m $r") {
-    case 'GET session':
-        ok(['authed' => authed(), 'needs_setup' => auth_hash() === null]);
-
-    case 'POST setup':
-        if (auth_hash() !== null) fail(409, 'A senha de acesso já foi criada.');
-        $pw = (string)(body()['password'] ?? '');
-        check_new_password($pw);
-        write_json(DATA_DIR . '/auth.json', ['hash' => password_hash($pw, PASSWORD_DEFAULT)]);
-        login_session();
-        ok(['authed' => true]);
-
-    case 'POST login':
-        $h = auth_hash();
-        if ($h === null) fail(409, 'Crie a senha de acesso primeiro.');
-        $pw = (string)(body()['password'] ?? '');
-        if (!password_verify($pw, $h)) { sleep(1); fail(401, 'Senha incorreta.'); }
-        login_session();
-        ok(['authed' => true]);
-
-    case 'POST logout':
-        $_SESSION = [];
-        session_destroy();
-        ok(['authed' => false]);
-}
-
-require_auth();
-
-switch ("$m $r") {
-    case 'POST password':
-        $b = body();
-        if (!password_verify((string)($b['current'] ?? ''), (string)auth_hash())) fail(401, 'A senha atual está incorreta.');
-        $pw = (string)($b['password'] ?? '');
-        check_new_password($pw);
-        write_json(DATA_DIR . '/auth.json', ['hash' => password_hash($pw, PASSWORD_DEFAULT)]);
-        ok(['changed' => true]);
-
     case 'GET flows':
         $out = [];
         foreach (glob(FLOWS_DIR . '/*.json') ?: [] as $f) {

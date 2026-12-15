@@ -1,6 +1,6 @@
 # Construtor de fluxos
 
-Aplicação web para montar fluxos de chatbot de WhatsApp (Dinamize · Atendo). A equipe entra com uma senha, vê a lista de fluxos e abre cada um no editor visual: arrasta blocos, liga as saídas, testa a conversa no simulador e publica.
+Aplicação web para montar fluxos de chatbot de WhatsApp (Dinamize · Atendo). A equipe abre a lista de fluxos e entra em cada um no editor visual: arrasta blocos, liga as saídas, testa a conversa no simulador e publica.
 
 Roda em hospedagem comum com PHP (como a Hostinger). Não precisa de banco de dados, build ou Node: os fluxos ficam em arquivos JSON no próprio servidor.
 
@@ -12,12 +12,12 @@ editor.html             Editor de um fluxo (editor.html?id=...)
 assets/css/app.css      Estilo da tela inicial
 assets/css/editor.css   Estilo do editor
 assets/js/api.js        Cliente da API
-assets/js/fluxos.js     Lista de fluxos, acesso e senha
+assets/js/fluxos.js     Lista de fluxos
 assets/js/editor-app.js Abre, salva e publica o fluxo no servidor
 assets/js/editor.js     Editor visual e simulador
 api/index.php           API (rotas descritas no topo do arquivo)
-api/lib.php             Arquivos, sessão e validação
-data/                   Fluxos e senha salvos no servidor (fora do Git, bloqueado ao navegador)
+api/lib.php             Arquivos e validação
+data/                   Fluxos salvos no servidor (fora do Git, bloqueado ao navegador)
 ```
 
 ## Publicar na Hostinger
@@ -31,20 +31,25 @@ Requisitos: PHP 7.4 ou mais novo (o padrão da Hostinger já atende).
 
 **Pelo Gerenciador de arquivos:** envie todo o conteúdo do repositório para `public_html`, incluindo os arquivos `.htaccess` (da raiz, de `api/` e de `data/`).
 
-**Primeiro acesso:** abra o domínio. A tela pede para criar a senha de acesso; ela vale para toda a equipe e pode ser trocada no menu **⋯ → Trocar senha de acesso**. Use HTTPS (no hPanel, **Segurança → SSL**).
+**Primeiro acesso:** abra o domínio. Não há senha: a lista de fluxos aparece direto. Use HTTPS (no hPanel, **Segurança → SSL**).
+
+## Fora do Google
+
+O construtor não aparece em buscadores. As páginas têm `<meta name="robots" content="noindex">`, e o `.htaccess` e a API enviam o cabeçalho `X-Robots-Tag: noindex`. Não há `robots.txt` bloqueando o site de propósito: o Google precisa conseguir abrir a página para ler o aviso de não indexar.
+
+Isso só tira o endereço das buscas. Quem souber ou receber o endereço consegue abrir e editar.
 
 ## Onde ficam os dados
 
 - `data/flows/<id>.json`: um arquivo por fluxo, com o rascunho e a última versão publicada.
-- `data/auth.json`: a senha de acesso (só o hash).
 
-A pasta `data/` é bloqueada ao navegador pelo `data/.htaccess` e não vai para o Git, então a implantação não apaga nada. Para fazer backup, baixe essa pasta pelo Gerenciador de arquivos. Esqueceu a senha? Apague `data/auth.json` e crie outra no próximo acesso.
+A pasta `data/` é bloqueada ao navegador pelo `data/.htaccess` e não vai para o Git, então a implantação não apaga nada. Para fazer backup, baixe essa pasta pelo Gerenciador de arquivos.
 
 O editor salva sozinho a cada alteração. Se a conexão cair, guarda uma cópia no navegador e envia quando voltar.
 
 ## Versão publicada
 
-Ao clicar em **Publicar**, o fluxo atual vira a versão publicada. Quem for executar o fluxo lê essa versão em `api/index.php?r=published&id=<id>` (requer estar logado; para uma integração externa, será preciso adicionar uma chave de acesso).
+Ao clicar em **Publicar**, o fluxo atual vira a versão publicada. Quem for executar o fluxo lê essa versão em `api/index.php?r=published&id=<id>`.
 
 ## Rodar no computador
 
@@ -56,6 +61,6 @@ Abra http://localhost:8000. (O servidor embutido do PHP ignora os `.htaccess`; n
 
 ## Limites atuais
 
-- Uma senha para todos; não há usuários separados nem registro de quem alterou.
+- Acesso aberto: quem tiver o endereço pode ver, editar e excluir fluxos. Não há registro de quem alterou.
 - Se duas pessoas editarem o mesmo fluxo ao mesmo tempo, vale o último salvamento.
 - Ainda não há histórico de versões: só o rascunho e a última publicada.

@@ -31,7 +31,7 @@ window.App = (() => {
       document.title = (r.name || 'Fluxo') + ' · Construtor de fluxos';
       return r;
     } catch (e) {
-      if (e.status === 401 || e.status === 404 || e.status === 400) { goHome(); return new Promise(() => {}); }
+      if (e.status === 404 || e.status === 400) { goHome(); return new Promise(() => {}); }
       document.getElementById('boot').textContent = e.message + ' Recarregue a página para tentar de novo.';
       return new Promise(() => {});
     }
@@ -60,7 +60,6 @@ window.App = (() => {
       if (!pending) { clearBackup(); status('Salvo'); }
     }).catch(e => {
       if (!pending) pending = flow;
-      if (e.status === 401) { status('Sessão expirada', 'bad'); alert('Sua sessão expirou. Entre de novo; as alterações ficaram guardadas neste navegador.'); location.href = './'; return; }
       status('Não salvo', 'bad');
       clearTimeout(timer); timer = setTimeout(flush, 5000);
     }).finally(() => {

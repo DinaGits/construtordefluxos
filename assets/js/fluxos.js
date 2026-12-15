@@ -1,4 +1,4 @@
-/* Tela inicial: acesso com senha e lista de fluxos. */
+/* Tela inicial: lista de fluxos. */
 (() => {
   const $ = s => document.querySelector(s);
   const app = $('#app');
@@ -45,35 +45,10 @@
     });
   }
 
-  /* ---------- acesso ---------- */
-  function renderAuth(needsSetup, msg = '') {
-    $('#userMenu').hidden = true;
-    app.innerHTML = `<form class="auth" id="authForm">
-      <h1>${needsSetup ? 'Crie a senha de acesso' : 'Entrar'}</h1>
-      <p class="muted">${needsSetup
-        ? 'É o primeiro acesso. Escolha a senha que a equipe vai usar para abrir o construtor.'
-        : 'Digite a senha de acesso ao construtor de fluxos.'}</p>
-      <label class="fld"><span>Senha</span><input type="password" id="pw" autocomplete="${needsSetup ? 'new-password' : 'current-password'}" required ${needsSetup ? 'minlength="8"' : ''}></label>
-      ${needsSetup ? '<label class="fld"><span>Repita a senha</span><input type="password" id="pw2" autocomplete="new-password" required minlength="8"></label><p class="muted small">Pelo menos 8 caracteres.</p>' : ''}
-      <p class="err" role="alert">${esc(msg)}</p>
-      <button class="btn pri wide">${needsSetup ? 'Criar senha e entrar' : 'Entrar'}</button>
-    </form>`;
-    $('#pw').focus();
-    $('#authForm').onsubmit = async e => {
-      e.preventDefault();
-      const pw = $('#pw').value, err = app.querySelector('.err');
-      if (needsSetup && pw !== $('#pw2').value) { err.textContent = 'As duas senhas não são iguais.'; return; }
-      const b = e.submitter || app.querySelector('button'); b.disabled = true;
-      try { await (needsSetup ? Api.setup(pw) : Api.login(pw)); loadList(); }
-      catch (x) { err.textContent = x.message; b.disabled = false; $('#pw').select(); }
-    };
-  }
-
   /* ---------- lista ---------- */
   async function loadList() {
-    $('#userMenu').hidden = false;
     try { flows = (await Api.list()).flows; renderList(); }
-    catch (e) { if (e.status === 401) return start(); app.innerHTML = `<p class="err center">${esc(e.message)}</p>`; }
+    catch (e) { app.innerHTML = `<div class="empty"><h2>Não foi possível falar com o servidor</h2><p class="muted">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>`; }
   }
 
   function renderList() {
@@ -127,7 +102,7 @@
         await Api.remove(f.id); toast('Fluxo excluído');
       }
       loadList();
-    } catch (x) { if (x.status === 401) return start(); toast(x.message); }
+    } catch (x) { toast(x.message); }
   });
 
   /* ---------- menu ---------- */
@@ -137,25 +112,5 @@
   function syncTheme() { const p = localStorage.getItem('construtor-tema') || 'system'; document.querySelectorAll('[data-thm]').forEach(x => x.setAttribute('aria-checked', x.dataset.thm === p)); }
   menu.addEventListener('click', e => { const t = e.target.closest('[data-thm]'); if (!t) return; localStorage.setItem('construtor-tema', t.dataset.thm); window.__applyTheme(); syncTheme(); });
   syncTheme();
-  $('#outBtn').onclick = async () => { menu.classList.remove('on'); try { await Api.logout(); } catch (_) {} start(); };
-  $('#pwBtn').onclick = async () => {
-    menu.classList.remove('on');
-    const v = await dialog({ title: 'Trocar senha de acesso', text: 'Quem estiver usando o construtor em outro computador vai precisar entrar com a senha nova.', fields: [
-      { label: 'Senha atual', type: 'password', auto: 'current-password' },
-      { label: 'Senha nova', type: 'password', auto: 'new-password', min: 8 }], ok: 'Trocar senha' });
-    if (!v) return;
-    try { await Api.changePassword(v[0], v[1]); await Api.login(v[1]); toast('Senha trocada'); }
-    catch (e) { toast(e.message); }
-  };
-
-  /* ---------- início ---------- */
-  async function start() {
-    try {
-      const s = await Api.session();
-      if (s.authed) loadList(); else renderAuth(s.needs_setup);
-    } catch (e) {
-      app.innerHTML = `<div class="empty"><h2>Não foi possível falar com o servidor</h2><p class="muted">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>`;
-    }
-  }
-  start();
+  loadList();
 })();

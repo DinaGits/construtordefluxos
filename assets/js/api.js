@@ -23,11 +23,6 @@ window.Api = (() => {
     return data;
   }
   return {
-    session: () => call('GET', 'session'),
-    setup: (password) => call('POST', 'setup', { body: { password } }),
-    login: (password) => call('POST', 'login', { body: { password } }),
-    logout: () => call('POST', 'logout'),
-    changePassword: (current, password) => call('POST', 'password', { body: { current, password } }),
     list: () => call('GET', 'flows'),
     create: (name) => call('POST', 'flows', { body: { name } }),
     get: (id) => call('GET', 'flow', { id }),

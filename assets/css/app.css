@@ -33,7 +33,6 @@ h1{font-size:24px}h2{font-size:18px}
 .btn.icon{width:36px;padding:0}
 .btn.sm{height:30px;padding:0 10px;font-size:12.5px}
 .btn.danger:hover{color:#c93a3b}
-.btn.wide{width:100%;height:42px;margin-top:8px;font-size:14px}
 
 main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
 .head{display:flex;align-items:center;gap:16px;margin-bottom:20px}
@@ -60,8 +59,6 @@ main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
 .empty{background:var(--panel);border:1px dashed var(--line2);border-radius:10px;padding:48px 24px;text-align:center}
 .empty p{max-width:420px;margin:8px auto 20px}
 
-.auth{max-width:380px;margin:48px auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px;box-shadow:var(--sh)}
-.auth h1{font-size:22px}.auth>p{margin:6px 0 18px}
 .fld{display:block;margin-bottom:12px}
 .fld span{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
 .fld input{width:100%;height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--panel)}

@@ -8,6 +8,7 @@ const MAX_BODY  = 5 * 1024 * 1024; // 5 MB por fluxo
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow');
 
 if (!is_dir(FLOWS_DIR) && !@mkdir(FLOWS_DIR, 0750, true)) {
     fail(500, 'Não foi possível criar a pasta data/flows. Verifique as permissões no servidor.');
@@ -110,44 +111,4 @@ function summary(array $d): array {
         'published' => $pub,
         'blocks' => is_array($d['flow']) ? count($d['flow']['nodes'] ?? []) : 0,
     ];
-}
-
-/* ---------- acesso ---------- */
-function start_session(): void {
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    session_name('construtor');
-    session_set_cookie_params([
-        'lifetime' => 60 * 60 * 24 * 30,
-        'path' => '/',
-        'secure' => $https,
-        'httponly' => true,
-        'samesite' => 'Strict',
-    ]);
-    ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
-    session_start();
-}
-
-function auth_hash(): ?string {
-    $a = read_json(DATA_DIR . '/auth.json');
-    return is_string($a['hash'] ?? null) ? $a['hash'] : null;
-}
-
-function authed(): bool {
-    $h = auth_hash();
-    // a sessão vale só para a senha atual: trocar a senha derruba as outras sessões
-    return $h !== null && ($_SESSION['auth'] ?? '') === hash('sha256', $h);
-}
-
-function login_session(): void {
-    session_regenerate_id(true);
-    $_SESSION['auth'] = hash('sha256', (string)auth_hash());
-}
-
-function require_auth(): void {
-    if (!authed()) fail(401, 'Entre com a senha para continuar.');
-}
-
-function check_new_password(string $pw): void {
-    if (mb_strlen($pw) < 8) fail(422, 'Use pelo menos 8 caracteres.');
 }
