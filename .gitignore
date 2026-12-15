@@ -1,0 +1,4 @@
+# dados salvos no servidor: não vão para o repositório
+data/*
+!data/.htaccess
+.DS_Store
